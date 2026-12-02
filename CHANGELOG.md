@@ -1,5 +1,6 @@
-## Unreleased
+## 2026.11.1
 
+- Upgrade the Freezed code generator to `^4.0.0` and regenerate the Dart models for Dart 3.13 and later ([#106](https://github.com/square/mobile-payments-sdk-flutter/issues/106)).
 - Add `PaymentHandle`, returned by `PaymentManager.startPayment()` and the new `PaymentManager.getCurrentPaymentHandle()`, to act on the payment in progress.
 - Add `PaymentHandle.getParams()` and `PaymentManager.getPaymentHandleParams()`, which return the new `PaymentHandleParams` of the payment in progress.
 - Add `PaymentHandle.triggerAdditionalPaymentMethod(type)` and `PaymentManager.triggerAdditionalPaymentMethod(type)` to start keyed entry, cash or Tap to Pay (iOS) for the payment in progress.
