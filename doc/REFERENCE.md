@@ -13,6 +13,7 @@ In this reference, you'll find detailed information about the data types and met
       - [Method details](#method-details)
         - [authorize](#authorize)
         - [deauthorize](#deauthorize)
+        - [replaceAuthorization](#replaceauthorization)
         - [getAuthorizedLocation](#getauthorizedlocation)
         - [getAuthorizationState](#getauthorizationstate)
         - [setAuthorizationStateChangedCallback](#setauthorizationstatechangedcallback)
@@ -81,8 +82,9 @@ The Authorization methods handles authorizing and deauthorizing your application
 
 Method                                                    | Returns                       | Description
 --------------------------------------------------------- | --------------------------------- | ---
-[authorize](#authorize) | String | Authorizes the SDK to take payments given an access token and a location ID.
-[deauthorize](#deauthorize) | String | Deauthorizes the SDK
+[authorize](#authorize) | Future<void> | Authorizes the SDK to take payments given an access token and a location ID.
+[deauthorize](#deauthorize) | Future<void> | Deauthorizes the SDK
+[replaceAuthorization](#replaceauthorization) | Future<void> | Replaces the current authorization with a new token and location.
 [getAuthorizedLocation](#getauthorizedlocation) | [Location](#location) | Gets the currently authorized location.
 [getAuthorizationState](#getauthorizationstate) | [AuthorizationState](#authorizationstate) | Returns the current authorization state AuthorizationState.
 [setAuthorizationStateChangedCallback](#setauthorizationstatechangedcallback) | CallbackReference | Registers a callback that is invoked whenever the authorization state changes.
@@ -97,7 +99,7 @@ Parameter | Type   | Description
 accessToken | String | Access Token
 locationId  | String | Location ID
 
-* **On success**: returns a String which includes the authorized access token and location.
+* **On success**: completes without a value.
 * **On failure**: throws an error which includes the resulting AuthorizationError.
 
 ---
@@ -106,8 +108,27 @@ locationId  | String | Location ID
 
 Deauthorizes the SDK.
 
-* **On success**: returns a String which indicates if the deauthorization was successful.
+* **On success**: completes without a value.
 * **On failure**: throws an error.
+
+---
+
+##### replaceAuthorization
+
+Call `await sdk.authManager.replaceAuthorization(newAccessToken, locationId)` to
+deauthorize and then authorize with new credentials. The operation excludes
+other authorization and deauthorization calls through this Dart manager.
+Overlapping calls fail with `alreadyInProgress` or
+`deauthorizationInProgress`.
+
+Check for queued offline payments before deauthorizing. Deauthorization can
+remove queued payments. If authorization with the new credentials fails, the
+previous authorization is not restored.
+
+On Android, known authorization usage reasons are mapped to typed codes where
+the SDK supplies a corresponding debug code. Unrecognized reasons remain
+`usageError`. Refresh a token only for `invalidAccessToken`, with a bounded
+retry. Wait for an ongoing authorization to finish before retrying.
 
 ---
 

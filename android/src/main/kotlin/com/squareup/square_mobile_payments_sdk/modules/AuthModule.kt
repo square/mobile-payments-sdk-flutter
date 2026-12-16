@@ -48,7 +48,7 @@ class AuthModule {
         }
         if (sdkResult is SdkResult.Failure) {
           result.error(
-            sdkResult.errorCode.toAuthorizeErrorCodeName(),
+            sdkResult.errorCode.toAuthorizeErrorCodeName(sdkResult.debugCode),
             sdkResult.errorMessage,
             sdkResult.details.map { d -> d.toErrorDetailsMap() }
           )
