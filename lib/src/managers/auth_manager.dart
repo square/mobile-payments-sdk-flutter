@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:square_mobile_payments_sdk/square_mobile_payments_sdk_platform_interface.dart';
 import 'package:square_mobile_payments_sdk/src/models/models.dart';
 import 'package:square_mobile_payments_sdk/src/errors/errors.dart';
+import 'package:square_mobile_payments_sdk/src/auth/token_status.dart';
 
 enum _AuthOperation { authorizing, deauthorizing }
 
@@ -52,11 +53,22 @@ class AuthManager {
   Future<void> authorize(String accessToken, String locationId) {
     return _run(
       _AuthOperation.authorizing,
-      () => SquareMobilePaymentsSdkPlatform.instance.authorize(
-        accessToken,
-        locationId,
-      ),
+      () => _authorize(accessToken, locationId),
     );
+  }
+
+  Future<void> _authorize(String accessToken, String locationId) async {
+    final platform = SquareMobilePaymentsSdkPlatform.instance;
+    try {
+      await platform.authorize(accessToken, locationId);
+    } on AuthorizeError catch (error) {
+      final resolved = await resolveAuthorizationError(error, () async {
+        final environment = await platform.getEnvironment();
+        return isSquareTokenInvalid(accessToken, environment);
+      });
+      if (identical(resolved, error)) rethrow;
+      throw resolved;
+    }
   }
 
   Future<void> deauthorize() {
@@ -88,7 +100,7 @@ class AuthManager {
       final platform = SquareMobilePaymentsSdkPlatform.instance;
       await platform.deauthorize();
       _operation = _AuthOperation.authorizing;
-      await platform.authorize(accessToken, locationId);
+      await _authorize(accessToken, locationId);
     });
   }
 }
