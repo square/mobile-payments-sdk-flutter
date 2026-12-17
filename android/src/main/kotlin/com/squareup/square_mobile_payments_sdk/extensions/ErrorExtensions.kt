@@ -12,10 +12,20 @@ fun ErrorDetails.toErrorDetailsMap(): Map<String, Any?> {
 
 // Auth
 
-fun AuthorizeErrorCode.toAuthorizeErrorCodeName(): String = when (this) {
+// Android groups several authorization failures under USAGE_ERROR. The SDK's
+// debugCode identifies the specific reason. Unknown codes stay usageError.
+fun AuthorizeErrorCode.toAuthorizeErrorCodeName(debugCode: String? = null): String = when (this) {
     AuthorizeErrorCode.NO_NETWORK -> "noNetwork"
     AuthorizeErrorCode.UNSUPPORTED_COUNTRY -> "unsupportedCountry"
-    AuthorizeErrorCode.USAGE_ERROR -> "usageError"
+    AuthorizeErrorCode.USAGE_ERROR -> when (debugCode) {
+        "authorize_already_in_progress" -> "alreadyInProgress"
+        "authorize_device_already_authorized" -> "alreadyAuthorized"
+        "authorize_invalid_oauth_token" -> "invalidAccessToken"
+        "authorize_empty_token" -> "emptyAccessToken"
+        "authorize_bad_location" -> "invalidLocationId"
+        "authorize_device_time_does_not_match_server_time" -> "deviceTimeDoesNotMatchServerTime"
+        else -> "usageError"
+    }
     AuthorizeErrorCode.OBSOLETE_SDK -> "obsoleteSdk"
 }
 
