@@ -127,8 +127,15 @@ previous authorization is not restored.
 
 On Android, known authorization usage reasons are mapped to typed codes where
 the SDK supplies a corresponding debug code. Unrecognized reasons remain
-`usageError`. Refresh a token only for `invalidAccessToken`, with a bounded
-retry. Wait for an ongoing authorization to finish before retrying.
+`usageError`. For generic `unexpected` or `usageError` failures, the
+plugin checks Square's RetrieveTokenStatus endpoint in the SDK environment.
+A confirmed invalid or expired token becomes `invalidAccessToken`. Network
+failures, timeouts and unrecognized responses preserve the original error.
+This adds a network request on these failures only. The token is sent to the
+corresponding Square HTTPS endpoint and redirects are disabled.
+
+Refresh a token only for `invalidAccessToken`, with a bounded retry. Wait for
+an ongoing authorization to finish before retrying.
 
 ---
 
